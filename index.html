@@ -111,10 +111,10 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:28px;color
 <script>
 {
 /* ---- Settings ---- */
-const SHEET_ID = '17j04ePcfKKwVpEJP_2BW1htGjSwIppY-k4Qx_3ZKehM';   // WICGE Membership Directory (public)
-const sheetCSV = (gid) => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}`;
-const MEMBERS_URL = sheetCSV(0);          // "WICGE Members" tab
-const BIOS_URL = sheetCSV(521056063);     // "Full Bios" tab (First Name, Last Name, Full Bio)
+const SHEET_ID = '1raa8QgFpR0-9wfAhUMa4Nu0_8wW05sR--d9AG_WfeJM';   // public directory sheet (filled by the Apps Script)
+const TAB = 'Directory';
+const MEMBERS_URL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(TAB)}`;
+const BIOS_URL = '';                       // not needed: the Directory tab has full bios
 const SAMPLE_URL = 'members.csv';         // used only if the live sheet can't be reached
 const PAGE = 36;
 const DEFAULT_PHOTO_IDS = ['1Q-4M2y6KkY3hfFQ3xnRxFhqcDEwS0RqU']; // the old silhouette placeholder
@@ -127,7 +127,7 @@ const FIELDS = {
   country:['Country','What country do you live in?'], state:['State','State/Province'],
   bio:['Bio','Short Bio','Please provide a brief professional bio.'], linkedin:['LinkedIn','LinkedIn Profile'],
   web:['Website','Professional Website'], reach:['Reach Out For','What can WICGE members reach out to you for?'],
-  photo:['Photo','Photo URL','Upload a photo of yourself.'], joined:['Joined','Join Date']
+  photo:['Photo URL','Photo ID','Upload a photo of yourself.','Photo'], joined:['Joined','Join Date']
 };
 const JUNK = new Set(['n/a','na','no','any','none','-','.','']);
 
@@ -151,19 +151,20 @@ function tidy(s){
   if (s.length>3 && s===s.toUpperCase() && /[A-Z]/.test(s)) s = s.toLowerCase().replace(/(^|[\s\-'(])\p{L}/gu, m => m.toUpperCase());
   return s;
 }
-function driveId(u){ const m=(u||'').match(/[?&]id=([\w-]+)|\/d\/([\w-]+)/); return m ? (m[1]||m[2]) : ''; }
+function driveId(u){ u=(u||'').trim(); if (/^[\w-]{25,}$/.test(u)) return u; const m=u.match(/[?&]id=([\w-]+)|\/d\/([\w-]+)/); return m ? (m[1]||m[2]) : ''; }
 function link(u){ u=(u||'').trim(); if(!u||JUNK.has(u.toLowerCase())) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; try{ return new URL(u).href; }catch(e){ return ''; } }
 
 function toMembers(rows){
   const head = rows[0].map(h => h.trim());
-  const at = {}; for (const k in FIELDS) at[k] = head.findIndex(h => FIELDS[k].includes(h));
+  const at = {}; for (const k in FIELDS) at[k] = FIELDS[k].map(a => head.indexOf(a)).find(i => i >= 0) ?? -1;   // first alias wins
   return rows.slice(1).map((r,i) => {
     const g = (k) => at[k] < 0 ? '' : (r[at[k]]||'');
     const id = driveId(g('photo'));
-    const m = { first:tidy(g('first')), last:tidy(g('last')), title:tidy(g('title')), pronouns:tidy(g('pronouns')).toLowerCase(),
+    const m = { first:tidy(g('first')), last:tidy(g('last')), title:/^(dr|prof)/i.test(tidy(g('title'))) ? tidy(g('title')) : '', pronouns:tidy(g('pronouns')).toLowerCase(),
       job:tidy(g('job')), org:tidy(g('org')), country:tidy(g('country')), state:tidy(g('state')),
       bio:(g('bio')||'').trim(), reach:tidy(g('reach')), linkedin:link(g('linkedin')), web:link(g('web')),
       photo: id && !DEFAULT_PHOTO_IDS.includes(id) ? 'https://drive.google.com/thumbnail?id='+id+'&sz=w300' : '',
+      photo2: id ? 'https://lh3.googleusercontent.com/d/'+id+'=w300' : '',
       joined: Date.parse(g('joined')) || 0, order:i };
     m.bio = m.bio.replace(/\s*\.\.\.$/, '…');
     m.name = [m.first, m.last].filter(Boolean).join(' ');
@@ -175,7 +176,7 @@ function toMembers(rows){
 }
 
 let all = [], shown = PAGE, view = [];
-const avatar = (m) => `<span class="av">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" data-i="${esc(m.initials)}">` : esc(m.initials)}</span>`;
+const avatar = (m) => `<span class="av">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-alt="${esc(m.photo2)}" data-i="${esc(m.initials)}">` : esc(m.initials)}</span>`;
 
 function card(m, i){
   return `<button class="card" data-i="${i}" aria-label="${esc(m.name)}, view profile">
@@ -230,12 +231,12 @@ $('moreBtn').addEventListener('click', ()=>{ shown+=PAGE; render(); });
 $('grid').addEventListener('click', e=>{ const b=e.target.closest('.card'); if(b) open(view[+b.dataset.i]); });
 $('dlgClose').addEventListener('click', ()=>$('dlg').close());
 $('dlg').addEventListener('click', e=>{ if(e.target===$('dlg')) $('dlg').close(); });
-document.addEventListener('error', e=>{ const img=e.target; if(img.tagName==='IMG' && img.dataset.i!==undefined){ const s=img.parentElement; s.textContent=img.dataset.i; } }, true);
+document.addEventListener('error', e=>{ const img=e.target; if(img.tagName==='IMG' && img.dataset.i!==undefined){ if(img.dataset.alt){ const a=img.dataset.alt; img.dataset.alt=''; img.src=a; } else { img.parentElement.textContent=img.dataset.i; } } }, true);
 
 const getText = (u) => fetch(u, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
 async function load(){
   try {
-    const [mt, bt] = await Promise.all([getText(MEMBERS_URL), getText(BIOS_URL).catch(() => '')]);
+    const [mt, bt] = await Promise.all([getText(MEMBERS_URL), BIOS_URL ? getText(BIOS_URL).catch(() => '') : Promise.resolve('')]);
     all = toMembers(parseCSV(mt));
     if (!all.length) throw new Error('empty');
     if (bt) {   // swap the 100-character bios for the full ones, matched on first + last name
