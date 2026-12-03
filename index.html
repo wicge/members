@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WICGE Member Directory</title>
+<link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -50,11 +51,15 @@ input:focus-visible,select:focus-visible,.card:focus-visible,.btn:focus-visible,
 .card{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,translate .15s}
 .card:hover{border-color:var(--teal);translate:0 -2px}
 .who{display:flex;gap:14px;align-items:center}
-.av{flex:none;width:60px;height:60px;border-radius:50%;background:var(--tealSoft);color:var(--tealInk);display:grid;place-items:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:22px;overflow:hidden;border:2px solid var(--teal)}
+.av{flex:none;width:54px;height:54px;border-radius:50%;background:var(--tealSoft);color:var(--tealInk);display:grid;place-items:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:20px;overflow:hidden}
+.av.t1{background:light-dark(#E9ECED,#2C3337);color:light-dark(#4A545A,#C3CBCE)}.av.t2{background:light-dark(#D3EEEE,#1E4444);color:light-dark(#0B6B6B,#7FDCDA)}.av.t3{background:light-dark(#F1F3F3,#262D30);color:light-dark(#2B3236,#E8ECED)}
+.av.ph{border:2px solid var(--teal)}
 .av img{width:100%;height:100%;object-fit:cover}
 .name{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:21px;line-height:1.15}
 .pro{font-size:13px;color:var(--muted)}
-.job{font-size:15px;font-weight:500}
+.job{font-size:15px;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dlg .job{display:block}
+.pro{display:block;margin-top:2px}
 .loc{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
 .bio{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 .cta{margin-top:auto;font-size:14px;font-weight:600;color:var(--tealInk)}.card:hover .cta{text-decoration:underline}
@@ -79,7 +84,7 @@ footer{border-top:1px solid var(--line);margin-top:56px;padding-block:28px;color
 <body>
 <header class="top"><div class="wrap">
   <a class="brand" href="https://womenincoastal.org/"><img src="logo.png" alt=""><span><b>WICGE</b><span>Women in Coastal Geoscience and Engineering</span></span></a>
-  <nav class="toplinks" aria-label="Site"><a href="https://womenincoastal.org/">Home</a><a href="https://womenincoastal.org/about/our-members/">About our members</a><a class="btn" href="https://womenincoastal.org/">Become a member</a></nav>
+  <nav class="toplinks" aria-label="Site"><a href="https://womenincoastal.org/">Home</a><a href="https://womenincoastal.org/about/">About</a><a href="https://womenincoastal.org/resources/">Resources</a><a class="btn" href="https://womenincoastal.org/get-involved/">Become a member</a></nav>
 </div></header>
 
 <section class="band"><div class="wrap">
@@ -168,6 +173,8 @@ function toMembers(rows){
       joined: Date.parse(g('joined')) || 0, order:i };
     m.bio = m.bio.replace(/\s*\.\.\.$/, '…');
     m.name = [m.first, m.last].filter(Boolean).join(' ');
+    m.slug = fold(m.name).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    m.dupBio = fold(m.bio.replace(/^(i am |i'm )?an? /i,'')).trim() === fold(m.job);
     m.initials = ((m.first[0]||'')+(m.last[0]||'')).toUpperCase();
     m.place = [m.state, m.country].filter(Boolean).join(', ');
     m.hay = fold([m.name,m.job,m.org,m.country,m.state,m.bio,m.reach].join(' '));
@@ -176,14 +183,15 @@ function toMembers(rows){
 }
 
 let all = [], shown = PAGE, view = [];
-const avatar = (m) => `<span class="av">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-alt="${esc(m.photo2)}" data-i="${esc(m.initials)}">` : esc(m.initials)}</span>`;
+const tint = (m) => ' t' + ([...m.name].reduce((a,c)=>a+c.charCodeAt(0),0) % 4);
+const avatar = (m) => `<span class="av${m.photo ? ' ph' : tint(m)}">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-alt="${esc(m.photo2)}" data-i="${esc(m.initials)}">` : esc(m.initials)}</span>`;
 
 function card(m, i){
   return `<button class="card" data-i="${i}" aria-label="${esc(m.name)}, view profile">
-    <span class="who">${avatar(m)}<span><span class="name">${esc(m.name)}</span>${m.pronouns?`<span class="pro"> · ${esc(m.pronouns)}</span>`:''}</span></span>
+    <span class="who">${avatar(m)}<span><span class="name">${esc(m.name)}</span>${m.pronouns?`<span class="pro">${esc(m.pronouns)}</span>`:''}</span></span>
     ${m.job||m.org?`<span class="job">${esc([m.job,m.org].filter(Boolean).join(' · '))}</span>`:''}
     ${m.place?`<span class="loc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>${esc(m.place)}</span>`:''}
-    ${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}
+    ${m.bio && !m.dupBio?`<p class="bio">${esc(m.bio)}</p>`:''}
     <span class="cta">${m.bio?'Read full bio':'View profile'} →</span>
   </button>`;
 }
@@ -211,6 +219,11 @@ function open(m){
     ${m.linkedin||m.web?`<div class="links">${m.linkedin?`<a class="btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}${m.web?`<a class="btn ghost" href="${esc(m.web)}" target="_blank" rel="noopener">Website</a>`:''}</div>`:''}
     ${m.joined?`<p class="pro">Member since ${new Date(m.joined).getFullYear()}</p>`:''}`;
   try { $('dlg').showModal(); } catch(e) { $('dlg').setAttribute('open',''); }
+  if (m.slug && location.hash !== '#'+m.slug) history.replaceState(null, '', '#'+m.slug);
+}
+function openFromHash(){
+  const h = decodeURIComponent(location.hash.slice(1)); if (!h) return;
+  const m = all.find(x => x.slug === h); if (m) open(m);
 }
 
 function setup(isSample){
@@ -221,6 +234,7 @@ function setup(isSample){
   $('lede').innerHTML = `<strong>${all.length} members</strong> in <strong>${byCount.length} countries</strong>. Search by name, job, institution or research topic.`;
   $('sample').hidden = !isSample;
   render();
+  openFromHash();
 }
 
 $('q').addEventListener('input', ()=>{ shown=PAGE; render(); });
@@ -230,8 +244,10 @@ $('chips').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(
 $('moreBtn').addEventListener('click', ()=>{ shown+=PAGE; render(); });
 $('grid').addEventListener('click', e=>{ const b=e.target.closest('.card'); if(b) open(view[+b.dataset.i]); });
 $('dlgClose').addEventListener('click', ()=>$('dlg').close());
+$('dlg').addEventListener('close', ()=>{ if (location.hash) history.replaceState(null, '', location.pathname + location.search); });
+window.addEventListener('hashchange', openFromHash);
 $('dlg').addEventListener('click', e=>{ if(e.target===$('dlg')) $('dlg').close(); });
-document.addEventListener('error', e=>{ const img=e.target; if(img.tagName==='IMG' && img.dataset.i!==undefined){ if(img.dataset.alt){ const a=img.dataset.alt; img.dataset.alt=''; img.src=a; } else { img.parentElement.textContent=img.dataset.i; } } }, true);
+document.addEventListener('error', e=>{ const img=e.target; if(img.tagName==='IMG' && img.dataset.i!==undefined){ if(img.dataset.alt){ const a=img.dataset.alt; img.dataset.alt=''; img.src=a; } else { const p=img.parentElement; p.classList.remove('ph'); p.classList.add('t2'); p.textContent=img.dataset.i; } } }, true);
 
 const getText = (u) => fetch(u, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
 async function load(){
