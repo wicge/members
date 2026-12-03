@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WICGE Member Directory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, professional, people first. No slogans.
+   IDEA: a conference attendee list / name-badge wall for coastal scientists.
+   PICTURE: the directory itself: badge-like cards with photo or initials.
+   COLOUR and TYPE: WICGE teal #00A9A9 (dark #007A7A for text), charcoal grays; Barlow Semi Condensed headings echo the logo's W, Inter body.
+   LAYOUT: slim header, gray search band, card grid, detail dialog. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#FFFFFF,#16191B);--band:light-dark(#F2F4F4,#1F2427);--card:light-dark(#FFFFFF,#22282B);
+ --ink:light-dark(#2B3236,#E8ECED);--muted:light-dark(#5A646A,#A9B3B7);--line:light-dark(#DDE2E3,#343C40);
+ --teal:#00A9A9;--tealInk:light-dark(#007A7A,#4FD0CE);--tealSoft:light-dark(#E2F4F4,#183A3A);--btnInk:light-dark(#FFFFFF,#0D2222)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Barlow Semi Condensed',Inter,sans-serif;font-weight:700;margin:0;line-height:1.1}
+a{color:var(--tealInk)}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.brand img{width:40px;height:40px}
+.brand b{display:block;font-family:'Barlow Semi Condensed',sans-serif;font-size:20px;letter-spacing:.02em}
+.brand span{font-size:13px;color:var(--muted)}
+.toplinks{display:flex;flex-wrap:wrap;gap:20px;align-items:center;font-size:15px;font-weight:500}
+.toplinks a{text-decoration:none;color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:6px;background:var(--tealInk);color:var(--btnInk)!important;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
+.band{background:var(--band);padding-block:clamp(28px,4vw,52px)}
+.band h1{font-size:clamp(34px,5vw,48px)}
+.lede{color:var(--muted);margin:8px 0 22px;font-size:17px}
+.lede strong{color:var(--ink)}
+.controls{display:flex;flex-wrap:wrap;gap:12px}
+.search{flex:1 1 320px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--muted)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;min-height:48px}
+input{width:100%;padding:0 14px 0 42px}
+select{padding:0 12px;flex:0 1 220px}
+input:focus-visible,select:focus-visible,.card:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--tealInk);border-color:var(--tealInk);color:var(--btnInk)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:22px 14px;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
+.card{display:flex;flex-direction:column;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;font:inherit;color:inherit;transition:border-color .15s,translate .15s}
+.card:hover{border-color:var(--teal);translate:0 -2px}
+.who{display:flex;gap:14px;align-items:center}
+.av{flex:none;width:60px;height:60px;border-radius:50%;background:var(--tealSoft);color:var(--tealInk);display:grid;place-items:center;font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:22px;overflow:hidden;border:2px solid var(--teal)}
+.av img{width:100%;height:100%;object-fit:cover}
+.name{font-family:'Barlow Semi Condensed',sans-serif;font-weight:700;font-size:21px;line-height:1.15}
+.pro{font-size:13px;color:var(--muted)}
+.job{font-size:15px;font-weight:500}
+.loc{font-size:14px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.bio{font-size:14px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.cta{margin-top:auto;font-size:14px;font-weight:600;color:var(--tealInk)}.card:hover .cta{text-decoration:underline}
+.more{display:flex;justify-content:center;padding:28px 0 8px}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);padding-block:10px 0}
+dialog{border:0;border-radius:14px;padding:0;width:min(640px,calc(100% - 24px));max-height:calc(100% - 48px);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog::backdrop{background:rgba(20,26,28,.55)}
+.dlg{padding:28px;display:flex;flex-direction:column;gap:16px}
+.dlg .av{width:96px;height:96px;font-size:34px}
+.dlg h2{font-size:30px}
+.dlg h3{font-size:16px;color:var(--muted);text-transform:none;font-family:Inter,sans-serif;font-weight:600}
+.dlg p{margin:0}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.ghost{background:transparent;color:var(--tealInk)!important;border:1.5px solid var(--tealInk)}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:24px}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-block:28px;color:var(--muted);font-size:14px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{translate:none}}
+@media (max-width:600px){select{flex:1 1 100%}.toplinks a:not(.btn){display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="https://womenincoastal.org/"><img src="logo.png" alt=""><span><b>WICGE</b><span>Women in Coastal Geoscience and Engineering</span></span></a>
+  <nav class="toplinks" aria-label="Site"><a href="https://womenincoastal.org/">Home</a><a href="https://womenincoastal.org/about/our-members/">About our members</a><a class="btn" href="https://womenincoastal.org/">Become a member</a></nav>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h1>Member directory</h1>
+  <p class="lede" id="lede">Loading members…</p>
+  <div class="controls">
+    <label class="search"><span class="sr" hidden>Search members</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+      <input id="q" type="search" placeholder="Search by name, job, institution or research topic" aria-label="Search members" autocomplete="off">
+    </label>
+    <select id="country" aria-label="Filter by country"><option value="">All countries</option></select>
+    <select id="sort" aria-label="Sort"><option value="last">Sort by last name</option><option value="first">Sort by first name</option><option value="new">Newest members</option></select>
+  </div>
+  <div class="chips" id="chips" aria-label="Quick country filters"></div>
+  <p class="note" id="sample" hidden>Showing a 50-member sample because the live Google Sheet couldn't be reached from here. On the published site this page reads the sheet directly. The live page reads the full public directory tab.</p>
+</div></section>
+
+<main class="wrap">
+  <div class="meta"><span id="count" aria-live="polite"></span></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No members match that search. Try a shorter word or clear the country filter.</div>
+  <div class="more"><button class="btn ghost" id="moreBtn" hidden>Show more members</button></div>
+</main>
+
+<footer><div class="wrap">Profiles come from the WICGE membership form and appear only for members who chose to be listed. To update your profile, use the edit link in your membership confirmation email. <a href="https://womenincoastal.org/">Back to womenincoastal.org</a></div></footer>
+
+<dialog id="dlg" aria-labelledby="dlgName"><button class="x" id="dlgClose" aria-label="Close">×</button><div class="dlg" id="dlgBody"></div></dialog>
+
+<script>
+{
+/* ---- Settings ---- */
+const SHEET_ID = '17j04ePcfKKwVpEJP_2BW1htGjSwIppY-k4Qx_3ZKehM';   // WICGE Membership Directory (public)
+const sheetCSV = (gid) => `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}`;
+const MEMBERS_URL = sheetCSV(0);          // "WICGE Members" tab
+const BIOS_URL = sheetCSV(521056063);     // "Full Bios" tab (First Name, Last Name, Full Bio)
+const SAMPLE_URL = 'members.csv';         // used only if the live sheet can't be reached
+const PAGE = 36;
+const DEFAULT_PHOTO_IDS = ['1Q-4M2y6KkY3hfFQ3xnRxFhqcDEwS0RqU']; // the old silhouette placeholder
+
+/* Columns are found by header name, so their order in the sheet doesn't matter. */
+const FIELDS = {
+  first:['First','First Name'], last:['Last','Last Name','Last Name (Surname)'], title:['Title'],
+  pronouns:['Pronouns','What are you preferred pronouns?'], job:['Job Title','What is your job title?'],
+  org:['Affiliation','What is your job affiliation (institution, company, etc. where you work)?'],
+  country:['Country','What country do you live in?'], state:['State','State/Province'],
+  bio:['Bio','Short Bio','Please provide a brief professional bio.'], linkedin:['LinkedIn','LinkedIn Profile'],
+  web:['Website','Professional Website'], reach:['Reach Out For','What can WICGE members reach out to you for?'],
+  photo:['Photo','Photo URL','Upload a photo of yourself.'], joined:['Joined','Join Date']
+};
+const JUNK = new Set(['n/a','na','no','any','none','-','.','']);
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+function parseCSV(t){
+  const rows=[]; let row=[], f='', q=false;
+  for (let i=0;i<t.length;i++){ const c=t[i];
+    if (q){ if (c==='"'){ if (t[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if (c==='"') q=true; else if (c===','){ row.push(f); f=''; }
+    else if (c==='\n'||c==='\r'){ if (c==='\r'&&t[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=''; }
+    else f+=c; }
+  if (f!==''||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+function tidy(s){
+  s = (s||'').replace(/\s+/g,' ').trim();
+  if (JUNK.has(s.toLowerCase())) return '';
+  if (s.length>3 && s===s.toUpperCase() && /[A-Z]/.test(s)) s = s.toLowerCase().replace(/(^|[\s\-'(])\p{L}/gu, m => m.toUpperCase());
+  return s;
+}
+function driveId(u){ const m=(u||'').match(/[?&]id=([\w-]+)|\/d\/([\w-]+)/); return m ? (m[1]||m[2]) : ''; }
+function link(u){ u=(u||'').trim(); if(!u||JUNK.has(u.toLowerCase())) return ''; if(!/^https?:\/\//i.test(u)) u='https://'+u; try{ return new URL(u).href; }catch(e){ return ''; } }
+
+function toMembers(rows){
+  const head = rows[0].map(h => h.trim());
+  const at = {}; for (const k in FIELDS) at[k] = head.findIndex(h => FIELDS[k].includes(h));
+  return rows.slice(1).map((r,i) => {
+    const g = (k) => at[k] < 0 ? '' : (r[at[k]]||'');
+    const id = driveId(g('photo'));
+    const m = { first:tidy(g('first')), last:tidy(g('last')), title:tidy(g('title')), pronouns:tidy(g('pronouns')).toLowerCase(),
+      job:tidy(g('job')), org:tidy(g('org')), country:tidy(g('country')), state:tidy(g('state')),
+      bio:(g('bio')||'').trim(), reach:tidy(g('reach')), linkedin:link(g('linkedin')), web:link(g('web')),
+      photo: id && !DEFAULT_PHOTO_IDS.includes(id) ? 'https://drive.google.com/thumbnail?id='+id+'&sz=w300' : '',
+      joined: Date.parse(g('joined')) || 0, order:i };
+    m.bio = m.bio.replace(/\s*\.\.\.$/, '…');
+    m.name = [m.first, m.last].filter(Boolean).join(' ');
+    m.initials = ((m.first[0]||'')+(m.last[0]||'')).toUpperCase();
+    m.place = [m.state, m.country].filter(Boolean).join(', ');
+    m.hay = fold([m.name,m.job,m.org,m.country,m.state,m.bio,m.reach].join(' '));
+    return m;
+  }).filter(m => m.name);
+}
+
+let all = [], shown = PAGE, view = [];
+const avatar = (m) => `<span class="av">${m.photo ? `<img src="${esc(m.photo)}" alt="" loading="lazy" data-i="${esc(m.initials)}">` : esc(m.initials)}</span>`;
+
+function card(m, i){
+  return `<button class="card" data-i="${i}" aria-label="${esc(m.name)}, view profile">
+    <span class="who">${avatar(m)}<span><span class="name">${esc(m.name)}</span>${m.pronouns?`<span class="pro"> · ${esc(m.pronouns)}</span>`:''}</span></span>
+    ${m.job||m.org?`<span class="job">${esc([m.job,m.org].filter(Boolean).join(' · '))}</span>`:''}
+    ${m.place?`<span class="loc"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>${esc(m.place)}</span>`:''}
+    ${m.bio?`<p class="bio">${esc(m.bio)}</p>`:''}
+    <span class="cta">${m.bio?'Read full bio':'View profile'} →</span>
+  </button>`;
+}
+
+function render(){
+  const q = fold($('q').value.trim()), c = $('country').value, s = $('sort').value;
+  const words = q.split(/\s+/).filter(Boolean);
+  view = all.filter(m => (!c || m.country===c) && words.every(w => m.hay.includes(w)));
+  const key = s==='first' ? (m)=>fold(m.first+' '+m.last) : (m)=>fold(m.last+' '+m.first);
+  view.sort(s==='new' ? (a,b)=>b.joined-a.joined || a.order-b.order : (a,b)=>key(a).localeCompare(key(b)));
+  $('grid').innerHTML = view.slice(0, shown).map((m,i)=>card(m,i)).join('');
+  $('count').textContent = view.length===all.length ? `Showing all ${all.length} members` : `${view.length} of ${all.length} members match`;
+  $('empty').hidden = view.length > 0;
+  $('moreBtn').hidden = view.length <= shown;
+  for (const b of document.querySelectorAll('.chip')) b.setAttribute('aria-pressed', String(b.dataset.c===c));
+}
+
+function open(m){
+  const where = m.place ? `<p class="loc">${esc(m.place)}</p>` : '';
+  $('dlgBody').innerHTML = `
+    <div class="who">${avatar(m)}<div><h2 id="dlgName">${esc([m.title,m.name].filter(Boolean).join(' '))}</h2>${m.pronouns?`<span class="pro">${esc(m.pronouns)}</span>`:''}</div></div>
+    ${m.job||m.org?`<p class="job">${esc([m.job,m.org].filter(Boolean).join(' · '))}</p>`:''}${where}
+    ${m.bio?`<div><h3>About</h3><p>${esc(m.bio)}</p></div>`:''}
+    ${m.reach?`<div><h3>Reach out to me for</h3><p>${esc(m.reach)}</p></div>`:''}
+    ${m.linkedin||m.web?`<div class="links">${m.linkedin?`<a class="btn" href="${esc(m.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}${m.web?`<a class="btn ghost" href="${esc(m.web)}" target="_blank" rel="noopener">Website</a>`:''}</div>`:''}
+    ${m.joined?`<p class="pro">Member since ${new Date(m.joined).getFullYear()}</p>`:''}`;
+  try { $('dlg').showModal(); } catch(e) { $('dlg').setAttribute('open',''); }
+}
+
+function setup(isSample){
+  const counts = {}; for (const m of all) if (m.country) counts[m.country]=(counts[m.country]||0)+1;
+  const byCount = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  $('country').innerHTML = '<option value="">All countries</option>' + Object.keys(counts).sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${counts[k]})</option>`).join('');
+  $('chips').innerHTML = byCount.slice(0,6).map(([k])=>`<button class="chip" data-c="${esc(k)}" aria-pressed="false">${esc(k)}</button>`).join('');
+  $('lede').innerHTML = `<strong>${all.length} members</strong> in <strong>${byCount.length} countries</strong>. Search by name, job, institution or research topic.`;
+  $('sample').hidden = !isSample;
+  render();
+}
+
+$('q').addEventListener('input', ()=>{ shown=PAGE; render(); });
+$('country').addEventListener('change', ()=>{ shown=PAGE; render(); });
+$('sort').addEventListener('change', render);
+$('chips').addEventListener('click', e=>{ const b=e.target.closest('.chip'); if(!b) return; $('country').value = $('country').value===b.dataset.c ? '' : b.dataset.c; shown=PAGE; render(); });
+$('moreBtn').addEventListener('click', ()=>{ shown+=PAGE; render(); });
+$('grid').addEventListener('click', e=>{ const b=e.target.closest('.card'); if(b) open(view[+b.dataset.i]); });
+$('dlgClose').addEventListener('click', ()=>$('dlg').close());
+$('dlg').addEventListener('click', e=>{ if(e.target===$('dlg')) $('dlg').close(); });
+document.addEventListener('error', e=>{ const img=e.target; if(img.tagName==='IMG' && img.dataset.i!==undefined){ const s=img.parentElement; s.textContent=img.dataset.i; } }, true);
+
+const getText = (u) => fetch(u, {cache:'no-store'}).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); });
+async function load(){
+  try {
+    const [mt, bt] = await Promise.all([getText(MEMBERS_URL), getText(BIOS_URL).catch(() => '')]);
+    all = toMembers(parseCSV(mt));
+    if (!all.length) throw new Error('empty');
+    if (bt) {   // swap the 100-character bios for the full ones, matched on first + last name
+      const rows = parseCSV(bt), h = rows[0].map(x => x.trim());
+      const fi = h.indexOf('First Name'), li = h.indexOf('Last Name'), bi = h.indexOf('Full Bio');
+      const full = new Map(rows.slice(1).map(r => [fold(tidy(r[fi]) + '|' + tidy(r[li])), (r[bi]||'').trim()]));
+      for (const m of all) { const b = full.get(fold(m.first + '|' + m.last)); if (b) { m.bio = b; m.hay = fold([m.name,m.job,m.org,m.country,m.state,m.bio,m.reach].join(' ')); } }
+    }
+    setup(false);
+  } catch (e) {
+    try { all = toMembers(parseCSV(await getText(SAMPLE_URL))); setup(true); }
+    catch (e2) { $('lede').textContent = 'The member list could not be loaded right now. Please try again later.'; }
+  }
+}
+load();
+}
+</script>
+</body>
+</html>
