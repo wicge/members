@@ -14,48 +14,48 @@
    COLOUR and TYPE: WICGE teal #00A9A9 (dark #007A7A for text), charcoal grays; Barlow Semi Condensed headings echo the logo's W, Inter body.
    LAYOUT: slim header, gray search band, card grid, detail dialog. */
 :root{color-scheme:light dark;
- --bg:light-dark(#FFFFFF,#16191B);--band:light-dark(#F2F4F4,#1F2427);--card:light-dark(#FFFFFF,#22282B);
+ --bg:light-dark(#FFFFFF,#16191B);--band:light-dark(#E2F4F4,#183232);--card:light-dark(#FFFFFF,#22282B);
  --ink:light-dark(#232B2B,#E8ECED);--muted:light-dark(#5A646A,#A9B3B7);--line:light-dark(#DDE2E3,#343C40);
  --teal:#00A9A9;--tealInk:light-dark(#007A7A,#4FD0CE);--tealSoft:light-dark(#E2F4F4,#183A3A);--btnInk:light-dark(#FFFFFF,#0D2222)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:'Barlow Semi Condensed',Inter,sans-serif;font-weight:700;margin:0;line-height:1.1}
+h1,h2,h3{font-family:'Barlow Semi Condensed',Inter,sans-serif;font-weight:700;margin:0;line-height:1.125;color:light-dark(#2B3236,#F2F4F4)}
 a{color:var(--tealInk)}
 .wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
 .wrapWide{max-width:1240px}
 header.top{background:var(--bg)}
-header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:8px;max-width:1240px}
+header.top .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-block:7px;padding-inline:20px;max-width:none}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
-.brand img{width:44px;height:auto}
+.brand img{width:56px;height:auto}
 .brand b{display:block;font-family:'Barlow Semi Condensed',sans-serif;font-size:30px;line-height:1;color:var(--tealInk)}
 .brand span span{display:block;font-size:14px;color:var(--muted);margin-top:2px}
-.toplinks{display:flex;flex-wrap:wrap;gap:22px;align-items:center;font-size:18px;font-weight:500}
+.toplinks{display:flex;flex-wrap:wrap;gap:18px;align-items:center;font-size:15px;font-weight:500}
 .toplinks a{text-decoration:none;color:var(--ink)}
 .toplinks a:not(.btn):hover,.toplinks a[aria-current]{color:var(--tealInk)}
 .toplinks a[aria-current]{text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
-.toplinks .btn{font-size:15px;font-weight:500;padding:0 20px}
+.toplinks .btn{margin-left:4px}
 .dd{position:relative;display:flex;align-items:center;gap:2px}
-.ddBtn{background:none;border:0;color:var(--ink);width:24px;height:44px;cursor:pointer;padding:0}
-.ddMenu{display:none;position:absolute;top:100%;left:-12px;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;min-width:190px;z-index:5}
-.ddMenu a{display:block;padding:10px 12px;border-radius:6px;font-size:16px}
+.ddBtn{background:none;border:0;color:var(--ink);width:18px;height:44px;cursor:pointer;padding:0}
+.ddMenu{display:none;position:absolute;top:100%;left:-12px;background:var(--card);border:1px solid light-dark(rgba(0,0,0,.15),var(--line));padding:4px 0;min-width:220px;z-index:5}
+.ddMenu a{display:block;padding:9px 16px;font-size:15px}
 .ddMenu a:hover{background:var(--band)}
 .dd:hover .ddMenu,.dd:focus-within .ddMenu,.dd.open .ddMenu{display:block}
 .menuBtn{display:none;font:inherit;font-weight:500;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;min-height:44px;padding:0 16px;cursor:pointer}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:6px;background:var(--tealInk);color:light-dark(#F2F4F4,#0D2222)!important;font-weight:600;text-decoration:none;border:0;font:inherit;font-weight:600;cursor:pointer}
-.band{background:var(--band);padding-block:clamp(28px,4vw,52px)}
-.band h1{font-size:clamp(34px,5vw,48px)}
-.lede{color:var(--muted);margin:8px 0 22px;font-size:17px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:6px;background:var(--tealInk);color:light-dark(#F2F4F4,#0D2222)!important;text-decoration:none;border:0;font:inherit;font-size:15px;font-weight:500;line-height:24px;cursor:pointer}
+.band{background:var(--band);padding-block:clamp(32px,4vw,56px)}
+.band h1{font-size:clamp(32px,4.5vw,41px)}
+.lede{color:var(--ink);margin:12px 0 24px;font-size:18px;line-height:1.6}
 .lede strong{color:var(--ink)}
 .controls{display:flex;flex-wrap:wrap;gap:12px}
 .search{flex:1 1 320px;position:relative}
 .search svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--muted)}
-input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;min-height:48px}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid light-dark(#C9DCDC,var(--line));border-radius:8px;min-height:48px}
 input{width:100%;padding:0 14px 0 42px}
 select{padding:0 12px;flex:0 1 220px}
 input:focus-visible,select:focus-visible,.menuBtn:focus-visible,.ddBtn:focus-visible,.toplinks a:focus-visible,.social a:focus-visible,.card:focus-visible,.btn:focus-visible,.chip:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.chip{border:1.5px solid light-dark(#C9DCDC,var(--line));background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
 .chip[aria-pressed=true]{background:var(--tealInk);border-color:var(--tealInk);color:var(--btnInk)}
 .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:22px 14px;color:var(--muted);font-size:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px}
@@ -86,8 +86,8 @@ dialog::backdrop{background:rgba(20,26,28,.55)}
 .links{display:flex;flex-wrap:wrap;gap:10px}
 .ghost{background:transparent;color:var(--tealInk)!important;border:1.5px solid var(--tealInk)}
 .x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:24px}
-.foot{background:light-dark(#E2F4F4,#163232);margin-top:64px;padding-block:44px;font-size:15px;color:var(--ink)}
-.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px;align-items:flex-start}
+.foot{background:light-dark(#E2F4F4,#163232);margin-top:64px;padding-block:48px 24px;font-size:15px;color:var(--ink)}
+.foot .wrap{max-width:none;padding-inline:32px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px;align-items:flex-start}
 .footL{flex:1 1 320px;max-width:440px;display:flex;flex-direction:column;gap:14px}.footL p{margin:0}
 .fnote{font-size:13px;color:var(--muted)}
 .fbrand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--tealInk);font-family:'Barlow Semi Condensed',sans-serif;font-size:24px;font-weight:600}
@@ -105,10 +105,11 @@ dialog::backdrop{background:rgba(20,26,28,.55)}
   <button class="menuBtn" id="menuBtn" aria-expanded="false" aria-controls="siteNav">Menu</button>
   <nav class="toplinks" id="siteNav" aria-label="Site">
     <div class="dd"><a href="https://womenincoastal.org/about/">About</a><button class="ddBtn" aria-label="About submenu" aria-expanded="false"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></button>
-      <div class="ddMenu"><a href="https://womenincoastal.org/about/our-history/">Our History</a><a href="https://womenincoastal.org/about/our-team/">Our Team</a><a href="https://womenincoastal.org/about/code-of-conduct/">Code of Conduct</a></div></div>
-    <a href="./" aria-current="page">Members</a>
+      <div class="ddMenu"><a href="https://womenincoastal.org/about/our-history/">Our history</a><a href="https://womenincoastal.org/about/our-team/">Our team</a><a href="https://womenincoastal.org/about/code-of-conduct/">Code of conduct</a></div></div>
+    <a href="https://womenincoastal.org/about/our-members/" aria-current="page">Members</a>
     <a href="https://womenincoastal.org/mentorship/">Mentorship</a>
-    <a href="https://womenincoastal.org/resources/">Resources</a>
+    <div class="dd"><a href="https://womenincoastal.org/resources/">Resources</a><button class="ddBtn" aria-label="Resources submenu" aria-expanded="false"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.5"></path></svg></button>
+      <div class="ddMenu"><a href="https://womenincoastal.org/resources/research-and-reading/">Research and reading</a><a href="https://womenincoastal.org/resources/opportunities-and-dates/">Opportunities and dates</a><a href="https://womenincoastal.org/resources/career-and-skills/">Career and skills</a><a href="https://womenincoastal.org/resources/wellbeing-and-inclusion/">Wellbeing and inclusion</a><a href="https://womenincoastal.org/resources/groups-and-societies/">Groups and societies</a></div></div>
     <a class="btn" href="https://womenincoastal.org/get-involved/">Join WICGE</a>
   </nav>
 </div></header>
@@ -274,8 +275,11 @@ function setup(isSample){
 }
 
 $('menuBtn').addEventListener('click', ()=>{ const n=$('siteNav'), o=!n.classList.contains('open'); n.classList.toggle('open',o); $('menuBtn').setAttribute('aria-expanded',String(o)); });
-document.querySelector('.ddBtn').addEventListener('click', e=>{ const d=e.currentTarget.parentElement, o=!d.classList.contains('open'); d.classList.toggle('open',o); e.currentTarget.setAttribute('aria-expanded',String(o)); });
-document.addEventListener('click', e=>{ const d=document.querySelector('.dd'); if(!d.contains(e.target)){ d.classList.remove('open'); d.querySelector('.ddBtn').setAttribute('aria-expanded','false'); } });
+const dds = [...document.querySelectorAll('.dd')];
+const closeDd = (d) => { d.classList.remove('open'); d.querySelector('.ddBtn').setAttribute('aria-expanded','false'); };
+for (const d of dds) d.querySelector('.ddBtn').addEventListener('click', e=>{ const o=!d.classList.contains('open'); dds.forEach(closeDd); d.classList.toggle('open',o); e.currentTarget.setAttribute('aria-expanded',String(o)); });
+document.addEventListener('click', e=>{ for (const d of dds) if(!d.contains(e.target)) closeDd(d); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') dds.forEach(closeDd); });
 $('yr').textContent = new Date().getFullYear();
 $('q').addEventListener('input', ()=>{ shown=PAGE; render(); });
 $('country').addEventListener('change', ()=>{ shown=PAGE; render(); });
